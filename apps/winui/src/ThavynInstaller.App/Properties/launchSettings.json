@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ThavynInstaller.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "ThavynInstaller.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
