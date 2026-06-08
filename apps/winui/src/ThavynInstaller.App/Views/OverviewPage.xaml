@@ -35,9 +35,9 @@
             <InfoBar
                 IsClosable="False"
                 IsOpen="True"
-                Message="Bản hiện tại không kết nối mạng, không tải file và không tự chạy bộ cài."
+                Message="Ứng dụng chỉ kết nối GitHub để đọc metadata khi mở trang Gói cài đặt hoặc tải lại danh sách. Không tải file và không tự chạy bộ cài."
                 Severity="Informational"
-                Title="Chưa bật chức năng tải xuống" />
+                Title="Đã bật đọc metadata, chưa bật tải xuống" />
 
             <Border Style="{StaticResource UtilityCardStyle}">
                 <StackPanel Spacing="20">

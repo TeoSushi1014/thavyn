@@ -188,9 +188,20 @@ Trách nhiệm:
 - gửi `User-Agent`, `Accept: application/vnd.github+json` và API version;
 - parse JSON bằng `System.Text.Json`;
 - bỏ qua draft; prerelease cần hiển thị rõ hoặc bị loại theo policy;
-- hỗ trợ pagination và cancellation;
+- hỗ trợ cancellation và giới hạn response metadata 4 MiB;
 - xử lý timeout, DNS, TLS, HTTP `403`, `404`, `429` và JSON lỗi;
+- chuẩn hóa text hiển thị và chỉ giữ release URL HTTPS thuộc repository cố
+  định;
 - không log toàn bộ response hoặc URL có query nhạy cảm trong tương lai.
+
+Trạng thái hiện tại:
+
+- đã triển khai request metadata ẩn danh;
+- tải một lần khi mở trang Gói cài đặt, không có refresh loop;
+- refresh thủ công qua `Tải lại danh sách`;
+- parse `digest` SHA-256 như expected metadata;
+- chưa triển khai pagination, `ETag` hoặc cache;
+- tuyệt đối chưa gọi `browser_download_url`.
 
 ### DownloadService
 
@@ -258,9 +269,14 @@ người dùng.
 Người dùng -> chọn Refresh
 Ứng dụng -> GitHub REST API -> metadata release/asset
 Ứng dụng -> validate và hiển thị metadata
+```
+
+Luồng dưới đây vẫn là giai đoạn tương lai:
+
+```text
 Người dùng -> chọn asset -> xác nhận dung lượng/thư mục
 Ứng dụng -> browser_download_url -> file .partial
-Ứng dụng -> SHA-256 cục bộ -> trạng thái checksum
+Ứng dụng -> SHA-256 cục bộ -> đối chiếu expected digest
 Người dùng -> tự quyết định bước cài đặt tiếp theo
 ```
 
@@ -280,9 +296,12 @@ Người dùng -> tự quyết định bước cài đặt tiếp theo
 
 ### Giai đoạn 2: Metadata
 
-- models và `GitHubReleaseService`;
-- refresh thủ công;
-- test JSON parse bằng fixture nhỏ;
+- hoàn tất: models và `GitHubReleaseService`;
+- hoàn tất: initial load, refresh thủ công và cancellation;
+- hoàn tất: loading/error/empty/ready UI;
+- hoàn tất: phân loại gói, format MiB/GiB và cảnh báo dung lượng lớn;
+- hoàn tất: parse expected SHA-256 từ trường `digest`;
+- cần bổ sung: fixture/unit test riêng, pagination và `ETag`;
 - không tải asset.
 
 ### Giai đoạn 3: Download
@@ -310,6 +329,8 @@ Người dùng -> tự quyết định bước cài đặt tiếp theo
 - `dotnet restore` và `dotnet build` thành công trên x64.
 - App mở cửa sổ thật với title `Thavyn Installer`.
 - Refresh metadata không block UI thread.
+- Metadata API lỗi phải được chuyển thành thông báo tiếng Việt, không đưa raw
+  exception ra UI.
 - Không có download khi startup.
 - Cancel để lại không có file hoàn chỉnh giả.
 - File checksum mismatch không được đánh dấu an toàn.

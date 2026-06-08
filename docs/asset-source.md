@@ -17,7 +17,7 @@ Tài liệu API:
 
 ## Metadata quan sát
 
-Kiểm tra metadata được thực hiện ngày **7 tháng 6 năm 2026** bằng request ẩn
+Kiểm tra metadata được thực hiện ngày **8 tháng 6 năm 2026** bằng request ẩn
 danh, có custom `User-Agent`. Không asset nào được tải.
 
 | Release | Tag | Asset | Kích thước |
@@ -56,6 +56,7 @@ Asset:
 - `size`
 - `content_type`
 - `browser_download_url`
+- `digest`
 - `download_count` nếu cần hiển thị trong tương lai
 
 Không dùng `name` làm đường dẫn trực tiếp. Luôn lấy phần tên file an toàn và
@@ -75,10 +76,23 @@ Các yêu cầu:
 
 - HTTPS bắt buộc.
 - Timeout và `CancellationToken` bắt buộc.
+- Response metadata tối đa 4 MiB.
+- Chỉ chấp nhận `browser_download_url` HTTPS thuộc đường dẫn release của
+  `TeoSushi1014/drivebox-assets`.
 - Xử lý pagination, `ETag` và conditional request khi triển khai cache.
 - Hiển thị thông báo phù hợp cho `403`, `404`, `429` và lỗi mạng.
 - Không tự thêm GitHub token.
 - Không ghi token vào log nếu auth được cân nhắc trong tương lai.
+
+## Giai đoạn metadata-only
+
+`GitHubReleaseService` hiện chỉ gọi endpoint releases và parse JSON. Trang Gói
+cài đặt tự tải metadata một lần khi mở lần đầu và chỉ tải lại khi người dùng
+bấm nút. Không có refresh loop.
+
+Các nút `Chọn gói` và `Tải xuống` bị disable. Giá trị
+`browser_download_url` không được gọi, không có stream asset và không có ghi
+file.
 
 ## Phân loại hiển thị
 
@@ -95,13 +109,15 @@ không nhận diện được. Không giả định release nào cũng có một
 
 ## Checksum
 
-Metadata quan sát hiện chưa chứng minh có checksum tin cậy cho từng asset.
+API hiện trả về trường `digest` dạng `sha256:<hex>` cho 10 asset quan sát
+được. Đây là expected checksum trong cùng trust boundary với release, không
+phải bằng chứng độc lập rằng publisher hoặc asset chưa bị thay đổi.
 
 Ứng dụng có thể:
 
 1. Tính SHA-256 của file đã tải.
-2. Hiển thị `Chưa có mã kiểm tra` khi expected checksum thiếu.
-3. So sánh khi một format checksum được định nghĩa rõ trong release body hoặc
-   asset checksum riêng.
+2. Hiển thị `Chưa kiểm tra checksum` trước khi có file cục bộ.
+3. So sánh với `digest` khi giai đoạn tải file được triển khai.
 4. Không hiển thị `Đã xác minh` chỉ vì quá trình tải hoàn tất.
-
+5. Không coi `digest` cùng release là biện pháp chống tài khoản publisher bị
+   chiếm quyền.
