@@ -10,7 +10,10 @@
     <PublishProfile>win-$(Platform).pubxml</PublishProfile>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
-    <EnableMsixTooling>true</EnableMsixTooling>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <AppxPackage>false</AppxPackage>
     <ApplicationTitle>Thavyn Installer</ApplicationTitle>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -58,7 +61,35 @@
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
-    <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
-    <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
+    <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
+
+  <Target
+    Name="CopyWinUIXamlResourcesToPublishDirectory"
+    AfterTargets="Publish"
+    Condition="'$(PublishDir)' != ''">
+    <ItemGroup>
+      <WinUIRootXbf Include="$(TargetDir)*.xbf" />
+      <WinUIViewsXbf Include="$(TargetDir)Views\**\*.xbf" />
+      <WinUIAssets Include="$(TargetDir)Assets\**\*" />
+      <WinUIAppPri Include="$(TargetDir)$(AssemblyName).pri" />
+    </ItemGroup>
+
+    <Copy
+      SourceFiles="@(WinUIRootXbf)"
+      DestinationFolder="$(PublishDir)"
+      SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="@(WinUIViewsXbf)"
+      DestinationFiles="@(WinUIViewsXbf->'$(PublishDir)Views\%(RecursiveDir)%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="@(WinUIAssets)"
+      DestinationFiles="@(WinUIAssets->'$(PublishDir)Assets\%(RecursiveDir)%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="@(WinUIAppPri)"
+      DestinationFolder="$(PublishDir)"
+      SkipUnchangedFiles="true" />
+  </Target>
 </Project>

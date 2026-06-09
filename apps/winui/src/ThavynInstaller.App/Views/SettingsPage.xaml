@@ -18,42 +18,157 @@
                     MaxWidth="680"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource BodyTextStyle}"
-                    Text="Thiết lập vị trí lưu file và các tùy chọn không nhạy cảm của ứng dụng." />
+                    Text="Chọn nơi lưu ZIP, thư mục app đã chuẩn bị và log. Mặc định là D:\Thavyn khi ổ D sẵn sàng; nếu không có ổ D, Thavyn dùng Downloads\Thavyn trong tài khoản Windows hiện tại." />
             </StackPanel>
 
             <Border Style="{StaticResource UtilityCardStyle}">
                 <StackPanel Spacing="22">
                     <TextBlock
                         Style="{StaticResource SectionTitleTextStyle}"
-                        Text="Thư mục tải xuống" />
+                        Text="Thư mục lưu trữ" />
                     <TextBox
-                        AutomationProperties.Name="Thư mục tải xuống hiện tại"
-                        Header="Vị trí lưu file"
+                        AutomationProperties.Name="Thư mục lưu trữ hiện tại"
+                        Header="Thư mục lưu trữ"
                         IsReadOnly="True"
-                        Text="Chưa cấu hình" />
+                        Text="{x:Bind DownloadDirectory, Mode=OneWay}" />
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <Button
-                            AutomationProperties.Name="Chọn thư mục tải xuống"
-                            IsEnabled="False"
-                            Content="Chọn thư mục" />
+                            AutomationProperties.Name="Đổi thư mục lưu trữ"
+                            Click="ChangeDownloadDirectory_Click"
+                            Content="Đổi thư mục" />
                         <Button
-                            AutomationProperties.Name="Mở thư mục tải xuống"
-                            IsEnabled="False"
+                            AutomationProperties.Name="Mở thư mục lưu trữ"
+                            Click="OpenDownloadDirectory_Click"
                             Content="Mở thư mục" />
+                        <Button
+                            AutomationProperties.Name="Quét lại tệp đã có"
+                            Click="RescanExistingFiles_Click"
+                            Content="Quét lại tệp đã có" />
                     </StackPanel>
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextStyle}"
-                        Text="SettingsService hiện không đọc hoặc ghi dữ liệu. Không có token, khóa API hay URL riêng tư được lưu." />
+                        Text="Thavyn sẽ tạo packages, apps và logs bên trong thư mục này. Ứng dụng từ chối Windows, Program Files, root ổ đĩa và reparse point để giảm rủi ro ghi nhầm hoặc cần quyền quản trị." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource UtilityCardStyle}">
+                <StackPanel Spacing="16">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleTextStyle}"
+                        Text="An toàn khi tải và chuẩn bị" />
+                    <Grid ColumnSpacing="12" RowSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <FontIcon
+                            Foreground="{ThemeResource ThavynBrandBrush}"
+                            Glyph="&#xE73E;" />
+                        <TextBlock
+                            Grid.Column="1"
+                            FontWeight="SemiBold"
+                            Text="Không tự mở phần mềm cuối; chỉ chạy dependency installer bắt buộc sau khi bạn xác nhận" />
+
+                        <FontIcon
+                            Grid.Row="1"
+                            Foreground="{ThemeResource ThavynBrandBrush}"
+                            Glyph="&#xE73E;" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            FontWeight="SemiBold"
+                            Text="Tải ZIP từ GitHub Releases đã cấu hình" />
+
+                        <FontIcon
+                            Grid.Row="2"
+                            Foreground="{ThemeResource ThavynBrandBrush}"
+                            Glyph="&#xE73E;" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            FontWeight="SemiBold"
+                            Text="Kiểm tra kích thước, SHA-256 nếu có và ZIP central directory" />
+
+                        <FontIcon
+                            Grid.Row="3"
+                            Foreground="{ThemeResource ThavynBrandBrush}"
+                            Glyph="&#xE73E;" />
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            FontWeight="SemiBold"
+                            Text="Video .pt của mô phỏng luôn được chuyển vào apps\mo-phong-120\videos" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border
+                Style="{StaticResource UtilityCardStyle}"
+                Visibility="{x:Bind DeveloperToolsVisibility}">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            Style="{StaticResource SectionTitleTextStyle}"
+                            Text="Kiểm tra tải xuống dành cho nhà phát triển" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextStyle}"
+                            Text="Tải thử tối đa 64 KiB từ asset nhỏ nhất bằng HTTP Range. Chế độ này không tải toàn bộ gói mô phỏng." />
+                    </StackPanel>
+
+                    <Button
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="Chạy kiểm tra tải xuống 64 KiB"
+                        Click="RunDownloadProbe_Click"
+                        Content="Chạy kiểm tra tải thử"
+                        IsEnabled="{x:Bind CanRunProbe, Mode=OneWay}" />
+
+                    <ProgressBar
+                        AutomationProperties.Name="Đang chạy kiểm tra tải xuống"
+                        IsIndeterminate="True"
+                        Visibility="{x:Bind IsProbeRunning, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                    <InfoBar
+                        IsClosable="True"
+                        IsOpen="{x:Bind ProbeSucceeded, Mode=OneWay}"
+                        Message="{x:Bind ProbeStatusMessage, Mode=OneWay}"
+                        Severity="Success"
+                        Title="Kiểm tra tải xuống thành công" />
+
+                    <InfoBar
+                        IsClosable="True"
+                        IsOpen="{x:Bind ProbeFailed, Mode=OneWay}"
+                        Message="{x:Bind ProbeStatusMessage, Mode=OneWay}"
+                        Severity="Error"
+                        Title="Kiểm tra tải xuống thất bại" />
+
+                    <TextBox
+                        AcceptsReturn="True"
+                        AutomationProperties.Name="Chi tiết kỹ thuật của kiểm tra tải xuống"
+                        FontFamily="Consolas"
+                        Header="Chẩn đoán kỹ thuật"
+                        IsReadOnly="True"
+                        MaxHeight="280"
+                        Text="{x:Bind ProbeDiagnosticsText, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind HasProbeDiagnostics, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
             </Border>
 
             <InfoBar
-                IsClosable="False"
-                IsOpen="True"
-                Message="Tùy chọn sẽ chỉ được lưu sau khi định dạng và vị trí lưu trữ được xác định rõ."
-                Severity="Informational"
-                Title="Cài đặt chưa hoạt động" />
+                IsClosable="True"
+                IsOpen="{x:Bind HasError, Mode=OneWay}"
+                Message="{x:Bind ErrorMessage, Mode=OneWay}"
+                Severity="Error"
+                Title="Không thể hoàn tất thao tác" />
         </StackPanel>
     </ScrollViewer>
 </Page>

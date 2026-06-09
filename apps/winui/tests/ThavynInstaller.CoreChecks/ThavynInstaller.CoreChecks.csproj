@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\AppConstants.cs" Link="Infrastructure\AppConstants.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\AppPaths.cs" Link="Infrastructure\AppPaths.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\AssetPackageClassifier.cs" Link="Infrastructure\AssetPackageClassifier.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\ByteSizeFormatter.cs" Link="Infrastructure\ByteSizeFormatter.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\DiskSpacePreflight.cs" Link="Infrastructure\DiskSpacePreflight.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\DownloadFileFinalizer.cs" Link="Infrastructure\DownloadFileFinalizer.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\FileChecksum.cs" Link="Infrastructure\FileChecksum.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\FileNameSanitizer.cs" Link="Infrastructure\FileNameSanitizer.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\InstallProductMapper.cs" Link="Infrastructure\InstallProductMapper.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\ProgressThrottler.cs" Link="Infrastructure\ProgressThrottler.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\SafeZipExtractor.cs" Link="Infrastructure\SafeZipExtractor.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Infrastructure\ZipArchiveValidator.cs" Link="Infrastructure\ZipArchiveValidator.cs" />
+
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\AssetPackage.cs" Link="Models\AssetPackage.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\AssetPackageCategory.cs" Link="Models\AssetPackageCategory.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\ChecksumResult.cs" Link="Models\ChecksumResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DiskSpaceCheckResult.cs" Link="Models\DiskSpaceCheckResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DependencyInstallerInvocation.cs" Link="Models\DependencyInstallerInvocation.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DependencyInstallResult.cs" Link="Models\DependencyInstallResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadDiagnostics.cs" Link="Models\DownloadDiagnostics.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadComponentItem.cs" Link="Models\DownloadComponentItem.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadQueueItem.cs" Link="Models\DownloadQueueItem.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadProgress.cs" Link="Models\DownloadProgress.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadRequest.cs" Link="Models\DownloadRequest.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadResult.cs" Link="Models\DownloadResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadStage.cs" Link="Models\DownloadStage.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadStatus.cs" Link="Models\DownloadStatus.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\DownloadResumeMetadata.cs" Link="Models\DownloadResumeMetadata.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\ExistingPackageScanResult.cs" Link="Models\ExistingPackageScanResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\GitHubAsset.cs" Link="Models\GitHubAsset.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\GitHubRelease.cs" Link="Models\GitHubRelease.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\GitHubReleaseResult.cs" Link="Models\GitHubReleaseResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\InstallProduct.cs" Link="Models\InstallProduct.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\InstallProductComponent.cs" Link="Models\InstallProductComponent.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\InstallProductKind.cs" Link="Models\InstallProductKind.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\InstallPreparationResult.cs" Link="Models\InstallPreparationResult.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\InstallPreparationProgress.cs" Link="Models\InstallPreparationProgress.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\ServiceStatus.cs" Link="Models\ServiceStatus.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Models\ZipValidationResult.cs" Link="Models\ZipValidationResult.cs" />
+
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\ChecksumService.cs" Link="Services\ChecksumService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\DownloadService.cs" Link="Services\DownloadService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\DependencyInstallerRunner.cs" Link="Services\DependencyInstallerRunner.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\ExistingPackageScanner.cs" Link="Services\ExistingPackageScanner.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\GitHubReleaseService.cs" Link="Services\GitHubReleaseService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IChecksumService.cs" Link="Services\IChecksumService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IDownloadService.cs" Link="Services\IDownloadService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IExistingPackageScanner.cs" Link="Services\IExistingPackageScanner.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IGitHubReleaseService.cs" Link="Services\IGitHubReleaseService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IInstallPreparationService.cs" Link="Services\IInstallPreparationService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IDependencyInstallerRunner.cs" Link="Services\IDependencyInstallerRunner.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\IZipValidationService.cs" Link="Services\IZipValidationService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\InstallPreparationService.cs" Link="Services\InstallPreparationService.cs" />
+    <Compile Include="..\..\src\ThavynInstaller.App\Services\ZipValidationService.cs" Link="Services\ZipValidationService.cs" />
+  </ItemGroup>
+</Project>

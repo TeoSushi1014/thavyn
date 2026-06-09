@@ -8,10 +8,6 @@
     mc:Ignorable="d"
     Title="Thavyn Installer">
 
-    <Window.SystemBackdrop>
-        <MicaBackdrop />
-    </Window.SystemBackdrop>
-
     <Grid>
         <NavigationView
             x:Name="ShellNavigationView"
@@ -25,24 +21,9 @@
             PaneTitle="Thavyn Installer"
             SelectionChanged="ShellNavigationView_SelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Tổng quan" Tag="overview">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE80F;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Gói cài đặt" Tag="packages">
+                <NavigationViewItem Content="Tải phần mềm" Tag="packages">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7B8;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Hàng đợi tải" Tag="downloads">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE896;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="An toàn &amp; kiểm tra" Tag="safety">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xEA18;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

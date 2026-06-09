@@ -2,10 +2,28 @@ using ThavynInstaller.App.Infrastructure;
 
 namespace ThavynInstaller.App.Models;
 
-public sealed record AssetPackage(
-    GitHubAsset Asset,
-    AssetPackageCategory Category)
+public sealed class AssetPackage
 {
+    public AssetPackage(
+        GitHubAsset asset,
+        AssetPackageCategory category,
+        string releaseName,
+        string releaseTag)
+    {
+        Asset = asset;
+        Category = category;
+        ReleaseName = releaseName;
+        ReleaseTag = releaseTag;
+    }
+
+    public GitHubAsset Asset { get; }
+
+    public AssetPackageCategory Category { get; }
+
+    public string ReleaseName { get; }
+
+    public string ReleaseTag { get; }
+
     public string Name => Asset.Name;
 
     public string FormattedSize => FormatSize(Asset.SizeInBytes);
@@ -38,12 +56,5 @@ public sealed record AssetPackage(
         Asset.SizeInBytes >= AppConstants.LargePackageThresholdBytes;
 
     private static string FormatSize(long sizeInBytes)
-    {
-        const double bytesPerMiB = 1024d * 1024d;
-        const double bytesPerGiB = bytesPerMiB * 1024d;
-
-        return sizeInBytes >= bytesPerGiB
-            ? $"{sizeInBytes / bytesPerGiB:0.##} GiB"
-            : $"{sizeInBytes / bytesPerMiB:0.#} MiB";
-    }
+        => ByteSizeFormatter.Format(sizeInBytes);
 }

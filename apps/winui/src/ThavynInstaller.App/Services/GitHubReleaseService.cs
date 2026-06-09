@@ -30,7 +30,7 @@ public sealed class GitHubReleaseService : IGitHubReleaseService
             using HttpResponseMessage response = await HttpClient.SendAsync(
                 request,
                 HttpCompletionOption.ResponseHeadersRead,
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
 
             if (response.StatusCode is HttpStatusCode.Forbidden or
                 HttpStatusCode.TooManyRequests)
@@ -58,10 +58,11 @@ public sealed class GitHubReleaseService : IGitHubReleaseService
             }
 
             await using Stream responseStream =
-                await response.Content.ReadAsStreamAsync(cancellationToken);
+                await response.Content.ReadAsStreamAsync(
+                    cancellationToken).ConfigureAwait(false);
             byte[] payload = await ReadLimitedContentAsync(
                 responseStream,
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
 
             List<ReleaseDto>? releaseDtos = JsonSerializer.Deserialize<List<ReleaseDto>>(
                 payload,
@@ -152,7 +153,7 @@ public sealed class GitHubReleaseService : IGitHubReleaseService
         {
             int bytesRead = await source.ReadAsync(
                 buffer.AsMemory(0, buffer.Length),
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
 
             if (bytesRead == 0)
             {
@@ -166,7 +167,7 @@ public sealed class GitHubReleaseService : IGitHubReleaseService
 
             await destination.WriteAsync(
                 buffer.AsMemory(0, bytesRead),
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
         }
 
         return destination.ToArray();
@@ -221,7 +222,9 @@ public sealed class GitHubReleaseService : IGitHubReleaseService
 
         return new AssetPackage(
             githubAsset,
-            AssetPackageClassifier.Infer(releaseName, tagName, assetName));
+            AssetPackageClassifier.Infer(releaseName, tagName, assetName),
+            releaseName,
+            tagName);
     }
 
     private static Uri? ValidateDownloadUrl(string? value)

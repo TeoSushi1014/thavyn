@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:ThavynInstaller.App.Models"
+    xmlns:viewModels="using:ThavynInstaller.App.ViewModels"
     Loaded="PackagesPage_Loaded"
     Unloaded="PackagesPage_Unloaded">
 
@@ -13,35 +14,34 @@
             Padding="40,32,40,48"
             HorizontalAlignment="Left"
             Spacing="24">
-            <StackPanel Spacing="16">
+            <Grid ColumnSpacing="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
                 <StackPanel Spacing="8">
                     <TextBlock
                         Style="{StaticResource PageTitleTextStyle}"
-                        Text="Gói cài đặt" />
+                        Text="Tải phần mềm" />
                     <TextBlock
-                        MaxWidth="700"
+                        MaxWidth="720"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextStyle}"
-                        Text="Đọc danh sách phát hành công khai từ GitHub. Ứng dụng chưa tải file và chưa thực hiện cài đặt." />
+                        Text="Chọn một trong hai phần mềm. Thavyn tải ZIP vào thư mục packages, kiểm tra tệp, cài các thành phần bắt buộc của gói mô phỏng, sắp xếp dữ liệu và tạo lối tắt sau khi bạn xác nhận." />
                 </StackPanel>
 
                 <Button
-                    HorizontalAlignment="Left"
-                    AutomationProperties.Name="Tải lại danh sách phát hành từ GitHub"
+                    Grid.Column="1"
+                    VerticalAlignment="Bottom"
+                    AutomationProperties.Name="Quét lại tệp đã có và tải lại metadata GitHub"
                     Command="{x:Bind ViewModel.RefreshCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="16" Glyph="&#xE72C;" />
-                        <TextBlock Text="Tải lại danh sách" />
+                        <TextBlock Text="Quét lại tệp đã có" />
                     </StackPanel>
                 </Button>
-            </StackPanel>
-
-            <InfoBar
-                IsClosable="False"
-                IsOpen="True"
-                Message="Metadata được đọc từ repository TeoSushi1014/drivebox-assets. Link asset chỉ được lưu trong bộ nhớ để hiển thị trạng thái, không có request tải file."
-                Severity="Informational"
-                Title="Chỉ đọc metadata" />
+            </Grid>
 
             <Border
                 Padding="20"
@@ -52,216 +52,283 @@
                 Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel Spacing="12">
                     <ProgressBar
-                        AutomationProperties.Name="Đang tải danh sách gói"
+                        AutomationProperties.Name="Đang tải thông tin phần mềm"
                         IsIndeterminate="True" />
                     <TextBlock
                         FontWeight="SemiBold"
-                        Text="Đang tải danh sách gói từ GitHub Releases..." />
+                        Text="Đang kiểm tra metadata và tệp đã có..." />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextStyle}"
-                        Text="Thao tác này chỉ nhận JSON metadata và có thể hủy khi rời trang." />
+                        Text="Ứng dụng đang đối chiếu file trong root và packages với GitHub Releases." />
                 </StackPanel>
             </Border>
 
             <InfoBar
-                IsClosable="False"
+                IsClosable="True"
                 IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                 Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                 Severity="Error"
-                Title="Không thể tải danh sách phát hành" />
+                Title="Không thể hoàn tất thao tác" />
+
+            <StackPanel
+                Spacing="4"
+                Visibility="{x:Bind ViewModel.HasProducts, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <TextBlock
+                    Style="{StaticResource SectionTitleTextStyle}"
+                    Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind ViewModel.LastUpdatedText, Mode=OneWay}" />
+            </StackPanel>
+
+            <ItemsControl
+                AutomationProperties.Name="Hai phần mềm có thể tải"
+                ItemsSource="{x:Bind ViewModel.ProductCards, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasProducts, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="viewModels:ProductDownloadCardViewModel">
+                        <Border
+                            Margin="0,0,0,16"
+                            Padding="28"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                            <StackPanel Spacing="20">
+                                <StackPanel Spacing="12">
+                                    <TextBlock
+                                        FontFamily="Segoe UI Variable Display"
+                                        FontSize="24"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Bind DisplayName}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        MaxWidth="680"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource BodyTextStyle}"
+                                        Text="{x:Bind Subtitle}"
+                                        TextWrapping="Wrap" />
+
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Border Style="{StaticResource CategoryBadgeStyle}">
+                                            <TextBlock
+                                                Foreground="{ThemeResource ThavynBrandBrush}"
+                                                FontSize="12"
+                                                FontWeight="SemiBold"
+                                                Text="{x:Bind StatusLabel, Mode=OneWay}" />
+                                        </Border>
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="20"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind FormattedTotalSize}" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind FileCountLabel}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextStyle}"
+                                    Text="{x:Bind Note}"
+                                    Visibility="{x:Bind HasNote, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextStyle}"
+                                    Text="{x:Bind DownloadDirectoryLabel, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+
+                                <InfoBar
+                                    IsClosable="True"
+                                    IsOpen="{x:Bind IsLarge}"
+                                    Message="Gói này có dung lượng lớn. Bạn có thể tạm dừng và tiếp tục tải khi máy chủ hỗ trợ HTTP Range."
+                                    Severity="Warning"
+                                    Title="Lưu ý trước khi tải" />
+
+                                <InfoBar
+                                    IsClosable="True"
+                                    IsOpen="{x:Bind HasMissingComponents}"
+                                    Message="GitHub Releases chưa có đủ tệp bắt buộc cho gói này."
+                                    Severity="Warning"
+                                    Title="Thiếu thành phần" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button
+                                        AutomationProperties.Name="{x:Bind DownloadButtonAutomationName, Mode=OneWay}"
+                                        Click="DownloadProduct_Click"
+                                        Content="{x:Bind DownloadButtonText, Mode=OneWay}"
+                                        IsEnabled="{x:Bind CanDownload, Mode=OneWay}"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Tag="{x:Bind Kind}"
+                                        Visibility="{x:Bind ShowDownloadButton, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <Button
+                                        AutomationProperties.Name="Tạm dừng tải phần mềm"
+                                        Click="CancelProduct_Click"
+                                        Content="Tạm dừng"
+                                        Tag="{x:Bind Kind}"
+                                        Visibility="{x:Bind ShowCancelButton, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <Button
+                                        AutomationProperties.Name="Mở phần mềm đã chuẩn bị"
+                                        Click="OpenInstalledProduct_Click"
+                                        Content="Mở phần mềm"
+                                        Tag="{x:Bind Kind}"
+                                        Visibility="{x:Bind ShowOpenSoftwareButton, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <Button
+                                        AutomationProperties.Name="Tạo lại lối tắt Desktop"
+                                        Click="CreateShortcut_Click"
+                                        Content="Tạo lại lối tắt"
+                                        Tag="{x:Bind Kind}"
+                                        Visibility="{x:Bind ShowCreateShortcutButton, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <Button
+                                        AutomationProperties.Name="Mở thư mục lưu trữ"
+                                        Click="OpenDownloadDirectory_Click"
+                                        Content="Mở thư mục"
+                                        Visibility="{x:Bind ShowOpenFolderButton, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <Button
+                                        AutomationProperties.Name="Xem chi tiết lỗi"
+                                        Click="ShowDownloadDiagnostics_Click"
+                                        Content="Xem chi tiết lỗi"
+                                        Tag="{x:Bind Kind}"
+                                        Visibility="{x:Bind ShowDeveloperDiagnostics, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </StackPanel>
+
+                                <Border
+                                    Padding="0,18,0,0"
+                                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Visibility="{x:Bind HasSession, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel Spacing="12">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                FontWeight="SemiBold"
+                                                Text="{x:Bind CurrentFileText, Mode=OneWay}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind ProgressPercentageLabel, Mode=OneWay}" />
+                                        </Grid>
+                                        <ProgressBar
+                                            AutomationProperties.Name="Tiến độ tải phần mềm"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            Value="{x:Bind ProgressPercentage, Mode=OneWay}" />
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind ProgressText, Mode=OneWay}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind ChecksumStatusLabel, Mode=OneWay}" />
+                                        </Grid>
+                                        <InfoBar
+                                            IsClosable="True"
+                                            IsOpen="{x:Bind HasError, Mode=OneWay}"
+                                            Message="{x:Bind ErrorMessage, Mode=OneWay}"
+                                            Severity="Error"
+                                            Title="Không thể hoàn tất" />
+                                        <InfoBar
+                                            IsClosable="True"
+                                            IsOpen="{x:Bind HasSafetyMessage, Mode=OneWay}"
+                                            Message="{x:Bind SafetyMessage, Mode=OneWay}"
+                                            Severity="Warning"
+                                            Title="Lưu ý an toàn" />
+                                        <InfoBar
+                                            IsClosable="True"
+                                            IsOpen="{x:Bind HasShortcutMessage, Mode=OneWay}"
+                                            Message="{x:Bind ShortcutStatusMessage, Mode=OneWay}"
+                                            Severity="Informational"
+                                            Title="Lối tắt Desktop" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Expander Header="Chi tiết kỹ thuật">
+                                    <ItemsControl ItemsSource="{x:Bind Components}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="models:InstallProductComponent">
+                                                <Grid
+                                                    Padding="0,12"
+                                                    ColumnSpacing="16"
+                                                    RowSpacing="4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+
+                                                    <TextBlock
+                                                        FontWeight="SemiBold"
+                                                        Text="{x:Bind DisplayName}"
+                                                        TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Grid.Column="1"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                        Text="{x:Bind FormattedSize}" />
+                                                    <TextBlock
+                                                        Grid.Row="1"
+                                                        Grid.ColumnSpan="2"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                        Text="{x:Bind AssetName}"
+                                                        TextWrapping="Wrap" />
+                                                    <StackPanel
+                                                        Grid.Row="2"
+                                                        Grid.ColumnSpan="2"
+                                                        Spacing="2">
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Text="{x:Bind SourceRelease}"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Text="{x:Bind ChecksumStatus}" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource ThavynWarningBrush}"
+                                                            FontWeight="SemiBold"
+                                                            Text="{x:Bind AvailabilityLabel}"
+                                                            Visibility="{x:Bind IsMissing, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
             <Border
                 Style="{StaticResource UtilityCardStyle}"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <StackPanel
-                    MinHeight="220"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="12">
-                    <FontIcon
-                        HorizontalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        FontSize="34"
-                        Glyph="&#xE7B8;" />
+                <StackPanel Spacing="10">
                     <TextBlock
-                        HorizontalAlignment="Center"
                         FontSize="18"
                         FontWeight="SemiBold"
-                        Text="Chưa có gói phát hành" />
+                        Text="Chưa xác định được phần mềm" />
                     <TextBlock
-                        MaxWidth="480"
-                        HorizontalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        TextAlignment="Center"
                         Style="{StaticResource BodyTextStyle}"
-                        Text="GitHub hiện không trả về release công khai nào. Bạn có thể tải lại danh sách sau." />
+                        Text="GitHub chưa trả về dữ liệu phù hợp. Hãy thử quét lại sau." />
                 </StackPanel>
             </Border>
-
-            <StackPanel
-                Spacing="16"
-                Visibility="{x:Bind ViewModel.HasReleases, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <StackPanel Spacing="4">
-                    <TextBlock
-                        Style="{StaticResource SectionTitleTextStyle}"
-                        Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="{x:Bind ViewModel.LastUpdatedText, Mode=OneWay}" />
-                </StackPanel>
-
-                <ItemsControl ItemsSource="{x:Bind ViewModel.Releases, Mode=OneWay}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:GitHubRelease">
-                            <Border
-                                Margin="0,0,0,16"
-                                Style="{StaticResource UtilityCardStyle}">
-                                <StackPanel Spacing="20">
-                                    <Grid ColumnSpacing="16">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Spacing="5">
-                                            <TextBlock
-                                                FontSize="20"
-                                                FontWeight="SemiBold"
-                                                Text="{x:Bind Name}"
-                                                TextWrapping="Wrap" />
-                                            <StackPanel Spacing="3">
-                                                <TextBlock
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Text="{x:Bind TagName}" />
-                                                <TextBlock
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Text="{x:Bind PublishedDateLabel}" />
-                                            </StackPanel>
-                                        </StackPanel>
-
-                                        <StackPanel
-                                            Grid.Column="1"
-                                            HorizontalAlignment="Right"
-                                            Spacing="6">
-                                            <TextBlock
-                                                HorizontalAlignment="Right"
-                                                FontWeight="SemiBold"
-                                                Text="{x:Bind AssetCountLabel}" />
-                                            <TextBlock
-                                                HorizontalAlignment="Right"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                Text="{x:Bind ReleaseTypeLabel}" />
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <ItemsControl ItemsSource="{x:Bind Assets}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="models:AssetPackage">
-                                                <Border
-                                                    Margin="0,0,0,10"
-                                                    Padding="20"
-                                                    Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                                                    CornerRadius="8">
-                                                    <StackPanel Spacing="12">
-                                                        <Grid ColumnSpacing="16">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock
-                                                                FontWeight="SemiBold"
-                                                                Text="{x:Bind Name}"
-                                                                TextWrapping="Wrap" />
-                                                            <TextBlock
-                                                                Grid.Column="1"
-                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                                FontWeight="SemiBold"
-                                                                Text="{x:Bind FormattedSize}" />
-                                                        </Grid>
-
-                                                        <StackPanel Spacing="3">
-                                                            <TextBlock
-                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                                Text="{x:Bind ContentTypeLabel}" />
-                                                            <TextBlock
-                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                                Text="{x:Bind ChecksumSourceLabel}"
-                                                                TextWrapping="Wrap" />
-                                                        </StackPanel>
-
-                                                        <Grid ColumnSpacing="8" RowSpacing="8">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
-                                                            <Grid.RowDefinitions>
-                                                                <RowDefinition Height="Auto" />
-                                                                <RowDefinition Height="Auto" />
-                                                            </Grid.RowDefinitions>
-
-                                                            <Border
-                                                                Grid.Row="0"
-                                                                Grid.Column="0"
-                                                                Style="{StaticResource CategoryBadgeStyle}">
-                                                                <TextBlock
-                                                                    Foreground="{ThemeResource ThavynBrandBrush}"
-                                                                    FontSize="12"
-                                                                    FontWeight="SemiBold"
-                                                                    Text="{x:Bind CategoryLabel}" />
-                                                            </Border>
-                                                            <Border
-                                                                Grid.Row="0"
-                                                                Grid.Column="1"
-                                                                Style="{StaticResource StatusBadgeStyle}">
-                                                                <TextBlock
-                                                                    FontSize="12"
-                                                                    Text="{x:Bind AvailabilityStatus}" />
-                                                            </Border>
-                                                            <Border
-                                                                Grid.Row="1"
-                                                                Grid.Column="0"
-                                                                Style="{StaticResource StatusBadgeStyle}">
-                                                                <TextBlock
-                                                                    FontSize="12"
-                                                                    Text="Chưa kiểm tra checksum" />
-                                                            </Border>
-                                                            <Border
-                                                                Grid.Row="1"
-                                                                Grid.Column="1"
-                                                                Style="{StaticResource WarningBadgeStyle}"
-                                                                Visibility="{x:Bind IsLarge, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                                <TextBlock
-                                                                    Foreground="{ThemeResource ThavynWarningBrush}"
-                                                                    FontSize="12"
-                                                                    FontWeight="SemiBold"
-                                                                    Text="Dung lượng lớn" />
-                                                            </Border>
-                                                        </Grid>
-
-                                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                                            <Button
-                                                                AutomationProperties.Name="Chọn gói, chưa khả dụng"
-                                                                Content="Chọn gói"
-                                                                IsEnabled="False"
-                                                                ToolTipService.ToolTip="Chức năng chọn gói chưa được triển khai." />
-                                                            <Button
-                                                                AutomationProperties.Name="Tải xuống, chưa khả dụng"
-                                                                Content="Tải xuống"
-                                                                IsEnabled="False"
-                                                                ToolTipService.ToolTip="Chức năng tải file chưa được triển khai." />
-                                                        </StackPanel>
-                                                    </StackPanel>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>
